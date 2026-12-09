@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Card from Santa 🎅</title>
+<meta name="claude:search" content="An interactive animated Christmas card. Tap Santa and he pulls a card out of his gift bag; it flies to the screen, your name is hand-written on it and a Christmas wish appears. Snowy night scene with moon and hills. Share a personal link with a To and From name. Also called an e-card or Santa greeting.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#050a22;--bg2:#14235a;--glass:rgba(255,255,255,.1);--line:rgba(255,255,255,.25);--text:#fff;--muted:#cdd8ff;--gold:#ffd86b;--red:#e63946;--paper:#fff8ec;--ink:#7a1521;--ink2:#4a3a30;--hill:#e9f0ff;--hill2:#b9c8ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#040818;--bg2:#101c4a}}
+:root[data-theme="dark"]{--bg1:#040818;--bg2:#101c4a}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--text);font-family:'Cormorant Garamond',Georgia,serif;overflow-x:hidden;position:relative}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.moon{position:fixed;top:6%;right:8%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#f3e6a8);box-shadow:0 0 50px 12px rgba(255,240,170,.35);z-index:1}
+.hills{position:fixed;bottom:0;left:0;width:100%;height:24vh;z-index:1}
+#scene{position:relative;z-index:4;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 70px;text-align:center}
+.top{letter-spacing:.32em;font-size:.8rem;text-transform:uppercase;color:var(--muted)}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:3rem;line-height:1.1;margin:4px 0 0;color:var(--gold);animation:glow 2.6s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 12px rgba(255,216,107,.5)}to{text-shadow:0 0 30px rgba(255,216,107,1),0 0 4px #fff}}
+#santa{width:min(78vw,300px);cursor:pointer;margin:6px 0 0;-webkit-tap-highlight-color:transparent;outline:none}
+#santa svg{width:100%;display:block;overflow:visible}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:110px 285px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+#bag{transform-origin:220px 285px;transform-box:view-box}
+#bag.wob{animation:wob .8s ease-in-out}
+@keyframes wob{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}35%{transform:rotate(8deg)}55%{transform:rotate(-6deg)}75%{transform:rotate(4deg)}}
+.hint{display:inline-block;margin-top:2px;padding:8px 18px;border-radius:30px;background:var(--glass);border:1px solid var(--line);font-size:1.15rem;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 22px rgba(255,216,107,.5)}}
+.row{display:flex;gap:8px;width:100%;max-width:340px;margin-top:16px}
+input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--text);font-size:16px;font-family:inherit}
+input::placeholder{color:var(--muted)}
+input:focus{outline:2px solid var(--gold)}
+button{padding:12px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#ff5a67,var(--red));color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+button:active{transform:scale(.95)}
+#dim{position:fixed;inset:0;background:rgba(2,5,20,.7);opacity:0;pointer-events:none;transition:opacity .8s;z-index:7}
+#dim.on{opacity:1;pointer-events:auto}
+#card{position:fixed;left:50%;top:50%;width:min(88vw,360px);z-index:8;display:none;background:var(--paper);color:var(--ink);border-radius:18px;border:3px solid var(--red);outline:2px solid var(--gold);outline-offset:-9px;box-shadow:0 24px 70px rgba(0,0,0,.6);text-align:center;max-height:94vh;overflow:auto}
+#cin{padding:26px 20px 18px;opacity:0;transition:opacity .9s}
+#cin.show{opacity:1}
+#card .top{color:var(--ink2);font-size:.72rem}
+#card h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.6rem;line-height:1.1;margin:2px 0 0;color:var(--red)}
+.dear{font-style:italic;color:var(--ink2);margin:8px 0 0;font-size:1.15rem}
+#nm{font-family:'Great Vibes',cursive;font-size:2.8rem;line-height:1.25;display:inline-block;max-width:100%;word-break:break-word;color:var(--ink);min-height:1.25em}
+#nm.write{animation:write var(--wd,1.6s) steps(24,end) both}
+@keyframes write{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% 0 -20% 0)}}
+.msg{font-size:1.2rem;line-height:1.5;margin:6px 2px 0;min-height:7.2em;color:var(--ink2);font-weight:600}
+.cur::after{content:'|';animation:blink 1s steps(1) infinite;color:var(--red)}
+@keyframes blink{50%{opacity:0}}
+.sign{font-family:'Great Vibes',cursive;font-size:1.7rem;color:var(--red);margin:2px 0 0}
+#sg.write{animation:write var(--wd,1.6s) steps(24,end) both}
+#sg{font-family:'Great Vibes',cursive;display:inline-block;min-height:1.2em}
+.share{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #d9b9a0;opacity:0;transition:opacity .9s}
+.share.show{display:block}.share.vis{opacity:1}
+.sep{font-size:.95rem;color:var(--ink2);margin-bottom:8px;letter-spacing:.04em}
+.share input{display:block;width:100%;margin-top:8px;background:#fff;color:var(--ink);border:1px solid #e3cdb8}
+.share input::placeholder{color:#a58f80}
+.share #mk{margin-top:10px;width:100%}
+.out{display:none;margin-top:10px}.out.on{display:block}
+.two{display:flex;gap:8px;margin-top:8px}.two button{flex:1}
+.close{margin-top:10px;background:none;color:var(--ink2);font-weight:500;text-decoration:underline;padding:6px;box-shadow:none}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="moon"></div>
+<svg class="hills" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,55 Q80,15 170,50 T400,40 V100 H0Z" fill="var(--hill2)"/>
+  <path d="M0,75 Q100,40 210,70 T400,65 V100 H0Z" fill="var(--hill)"/>
+</svg>
+
+<div id="scene">
+  <div class="top">A gift for you</div>
+  <h1>Merry Christmas</h1>
+  <div id="santa" role="button" tabindex="0" aria-label="Tap Santa to get your card">
+    <svg viewBox="0 0 300 300">
+      <ellipse cx="150" cy="288" rx="120" ry="9" fill="rgba(0,0,0,.25)"/>
+      <g class="bob">
+        <rect x="80" y="254" width="34" height="26" rx="9" fill="#1d1d24"/>
+        <rect x="108" y="254" width="34" height="26" rx="9" fill="#1d1d24"/>
+        <ellipse cx="110" cy="200" rx="52" ry="64" fill="#e63946"/>
+        <rect x="58" y="246" width="104" height="11" rx="5" fill="#fff"/>
+        <rect x="58" y="204" width="104" height="15" fill="#1d1d24"/>
+        <rect x="97" y="201" width="26" height="21" rx="3" fill="none" stroke="#ffd86b" stroke-width="4"/>
+        <ellipse cx="60" cy="192" rx="14" ry="34" fill="#d02f3c" transform="rotate(12 60 192)"/>
+        <circle cx="52" cy="222" r="11" fill="#fff"/>
+        <ellipse cx="160" cy="190" rx="14" ry="34" fill="#d02f3c" transform="rotate(-38 160 190)"/>
+        <circle cx="180" cy="215" r="11" fill="#fff"/>
+        <circle cx="110" cy="122" r="35" fill="#ffd9b8"/>
+        <path d="M76,126 Q110,205 144,126 Q130,150 110,152 Q90,150 76,126Z" fill="#fff"/>
+        <circle cx="88" cy="150" r="16" fill="#fff"/><circle cx="110" cy="160" r="18" fill="#fff"/><circle cx="132" cy="150" r="16" fill="#fff"/>
+        <ellipse cx="97" cy="136" rx="15" ry="8" fill="#fff"/><ellipse cx="123" cy="136" rx="15" ry="8" fill="#fff"/>
+        <circle cx="110" cy="126" r="6.5" fill="#f4a58a"/>
+        <circle cx="98" cy="114" r="3.2" fill="#222"/><circle cx="122" cy="114" r="3.2" fill="#222"/>
+        <path d="M74,100 Q76,42 128,46 Q152,52 146,100Z" fill="#e63946"/>
+        <rect x="70" y="94" width="80" height="17" rx="8.5" fill="#fff"/>
+        <circle cx="140" cy="54" r="11" fill="#fff"/>
+      </g>
+      <g id="bag">
+        <path d="M200,287 Q166,272 170,228 Q172,200 196,192 L238,192 Q262,200 264,228 Q268,272 236,287Z" fill="#8b5a2b"/>
+        <path d="M196,192 Q217,160 238,192Z" fill="#a8723a"/>
+        <rect x="206" y="168" width="14" height="24" fill="#4cc9f0"/><rect x="226" y="172" width="14" height="20" fill="#ffd86b"/>
+        <rect x="190" y="186" width="54" height="11" rx="5" fill="#e63946"/>
+        <text x="217" y="258" text-anchor="middle" font-size="28">🎁</text>
+        <circle id="mouth" cx="217" cy="185" r="2" fill="none"/>
+      </g>
+    </svg>
+  </div>
+  <div class="hint" id="hint">👆 Tap Santa!</div>
+</div>
+
+<div id="dim"></div>
+<div id="card">
+  <div id="cin">
+    <div class="top">A card from Santa</div>
+    <h2>Merry Christmas</h2>
+    <p class="dear">Dear</p>
+    <div id="nm"></div>
+    <p class="msg" id="msg"></p>
+    <p class="sign"><span id="sg"></span></p>
+    <div class="share" id="share">
+      <div class="sep">✦ Send this wish to someone ✦</div>
+      <input id="inTo" type="text" maxlength="24" placeholder="Their name (To)" autocomplete="off" aria-label="Their name">
+      <input id="inFrom" type="text" maxlength="24" placeholder="Your name (From)" autocomplete="off" aria-label="Your name">
+      <button id="mk">Create link ✨</button>
+      <div id="out" class="out">
+        <input id="lnk" type="text" readonly aria-label="Card link">
+        <div class="two"><button id="cp">Copy link</button><button id="sh">Share</button></div>
+      </div>
+      <button class="close" id="close">Close card</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var cols=['#e63946','#ffd86b','#4cc9f0','#ffffff','#ff9f1c'];
+var $=function(i){return document.getElementById(i);};
+var BASE=location.href.split('#')[0];
+var card=$('card'),cin=$('cin'),nm=$('nm'),sg=$('sg'),msg=$('msg'),dim=$('dim'),bag=$('bag'),share=$('share'),busy=false,tmr,to='Friend',from='Santa',got=false;
+var TEXT='Wishing you and your loved ones a season full of warmth, laughter and joy. May your Christmas sparkle and the new year bring you everything you dream of. 🎁✨';
+function enc(a,b){var h='w';new TextEncoder().encode(a+'|'+b).forEach(function(x){h+=('0'+x.toString(16)).slice(-2);});return h;}
+function dec(t){try{if(!t||t[0]!=='w'||(t.length-1)%2)return null;var u=[];for(var i=1;i<t.length;i+=2)u.push(parseInt(t.substr(i,2),16));
+  var p=new TextDecoder().decode(new Uint8Array(u)).split('|');if(p.length<2||!p[0]||!p[1])return null;return [p[0].slice(0,24),p[1].slice(0,24)];}catch(e){return null;}}
+function load(){var r=dec((location.hash||'').slice(1));if(r){to=r[0];from=r[1];got=true;}
+  $('hint').textContent=got?'💌 '+from+' sent you a card! Tap Santa':'👆 Tap Santa!';}
+load();addEventListener('hashchange',function(){if(!busy)load();});
+function type(cb){clearTimeout(tmr);var i=0;msg.textContent='';msg.classList.add('cur');
+  (function s(){msg.textContent=TEXT.slice(0,i++);if(i<=TEXT.length)tmr=setTimeout(s,24);else{msg.classList.remove('cur');if(cb)cb();}})();}
+function wr(el,txt){el.classList.remove('write');el.textContent=txt;var d=Math.max(1.1,txt.length*.2);el.style.setProperty('--wd',d+'s');void el.offsetWidth;el.classList.add('write');return d*1000;}
+function play(){
+  busy=true;clearTimeout(tmr);share.classList.remove('show','vis');msg.textContent='';sg.textContent='';sg.classList.remove('write');
+  var d=wr(nm,to);
+  tmr=setTimeout(function(){burst(W/2,H*.4,40);type(function(){
+    var d2=wr(sg,'With love, '+from+' 🎅');
+    tmr=setTimeout(function(){busy=false;share.classList.add('show');void share.offsetWidth;share.classList.add('vis');
+      card.scrollTo({top:card.scrollHeight,behavior:'smooth'});},d2+300);
+  });},d+250);
+}
+function openCard(){
+  if(busy)return;busy=true;
+  $('hint').style.visibility='hidden';
+  bag.classList.remove('wob');void bag.getBoundingClientRect();bag.classList.add('wob');
+  var m=$('mouth').getBoundingClientRect(),mx=m.left+m.width/2,my=m.top+m.height/2;
+  burst(mx,my,25);
+  setTimeout(function(){
+    var dx=mx-W/2,dy=my-H/2;
+    cin.classList.remove('show');nm.textContent='';msg.textContent='';sg.textContent='';share.classList.remove('show','vis');
+    card.style.display='block';card.style.transition='none';card.scrollTop=0;
+    card.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.12) rotate(-28deg)';
+    card.style.opacity='1';void card.offsetWidth;
+    dim.classList.add('on');
+    card.style.transition='transform 1.5s cubic-bezier(.2,1.25,.3,1)';
+    card.style.transform='translate(-50%,-50%) scale(1) rotate(0deg)';
+    setTimeout(function(){cin.classList.add('show');burst(W/2,H/2,35);setTimeout(play,700);},1450);
+  },750);
+}
+function closeCard(){
+  clearTimeout(tmr);dim.classList.remove('on');cin.classList.remove('show');
+  card.style.transition='opacity .5s';card.style.opacity='0';
+  setTimeout(function(){card.style.display='none';$('hint').style.visibility='visible';$('hint').textContent='👆 Tap Santa again!';busy=false;},500);
+}
+$('santa').addEventListener('click',openCard);
+$('santa').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openCard();}});
+function clean(v){return v.replace(/\|/g,'').trim().slice(0,24);}
+var url='';
+$('mk').onclick=function(){
+  if(busy)return;var t=clean($('inTo').value),f=clean($('inFrom').value);
+  if(!t){$('inTo').focus();return;}if(!f){$('inFrom').focus();return;}
+  to=t;from=f;var tok=enc(t,f);url=BASE+'#'+tok;
+  try{location.hash=tok;}catch(e){}
+  $('lnk').value=url;$('out').classList.add('on');
+  $('cp').textContent='Copy link';
+  burst(W/2,H*.6,30);
+  nm.textContent=to;sg.textContent='With love, '+from+' 🎅';
+  card.scrollTo({top:card.scrollHeight,behavior:'smooth'});
+};
+$('cp').onclick=function(){
+  var l=$('lnk'),ok=function(){$('cp').textContent='Copied ✓';};
+  try{navigator.clipboard.writeText(l.value).then(ok,function(){l.select();document.execCommand('copy');ok();});}
+  catch(e){try{l.select();document.execCommand('copy');ok();}catch(e2){}}
+};
+$('sh').onclick=function(){
+  var d={title:'A Christmas card from '+from,text:'🎄 '+from+' sent you a Christmas wish — tap Santa to open it!',url:url};
+  try{if(navigator.share){navigator.share(d).catch(function(){});}else{$('cp').click();}}catch(e){$('cp').click();}
+};
+$('close').onclick=closeCard;
+dim.addEventListener('click',closeCard);
+// snow, stars, sparkles
+var cv=$('fx'),cx=cv.getContext('2d'),W,H,fl=[],sp=[],st=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+size();addEventListener('resize',size);
+for(var i=0;i<100;i++)fl.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*3+1,s:Math.random()*1.1+.4,d:Math.random()*6});
+for(var j=0;j<50;j++)st.push({x:Math.random(),y:Math.random()*.5,p:Math.random()*6});
+function burst(x,y,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=Math.random()*6+2;sp.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:70,c:cols[i%5]});}}
+function draw(t){
+  cx.clearRect(0,0,W,H);
+  st.forEach(function(s){cx.globalAlpha=.3+.7*Math.abs(Math.sin(t/700+s.p));cx.fillStyle='#fff';cx.fillRect(s.x*W,s.y*H,2,2);});
+  cx.globalAlpha=.9;cx.fillStyle='#fff';
+  fl.forEach(function(f){f.y+=f.s;f.x+=Math.sin(t/1000+f.d)*.5;if(f.y>H){f.y=-5;f.x=Math.random()*W;}cx.beginPath();cx.arc(f.x%W,f.y,f.r,0,6.28);cx.fill();});
+  sp=sp.filter(function(p){return p.life>0;});
+  sp.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.14;p.life--;cx.globalAlpha=p.life/70;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,5,5);});
+  cx.globalAlpha=1;requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
